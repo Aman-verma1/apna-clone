@@ -4,6 +4,7 @@ import { useAppSelector, useAppDispatch } from '../../app/hooks';
 import { logoutUser } from '../../features/auth/authSlice';
 import { Briefcase, ChevronDown, LogOut, User, Menu, X } from 'lucide-react';
 import { JobsDropdown } from './JobsDropdown';
+import { CandidateAuthModal } from '../CandidateAuthModal';
 
 export const Navbar = () => {
   const { user, isAuthenticated } = useAppSelector((s) => s.auth);
@@ -12,6 +13,11 @@ export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [jobsOpen, setJobsOpen] = useState(false);
+  const [authModal, setAuthModal] = useState<{ open: boolean; tab: 'login' | 'register' }>({ open: false, tab: 'login' });
+
+  const openLogin = () => setAuthModal({ open: true, tab: 'login' });
+  const openRegister = () => setAuthModal({ open: true, tab: 'register' });
+  const closeAuth = () => setAuthModal((s) => ({ ...s, open: false }));
 
   const handleLogout = async () => {
     await dispatch(logoutUser());
@@ -19,6 +25,7 @@ export const Navbar = () => {
   };
 
   return (
+    <>
     <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
@@ -28,9 +35,13 @@ export const Navbar = () => {
               <span className="text-xl font-bold text-gray-900">Apna</span>
             </Link>
 
-            <div className="hidden md:block relative">
-              <button
-                onClick={() => { setJobsOpen(!jobsOpen); setDropdownOpen(false); }}
+            <div
+              className="hidden md:block relative"
+              onMouseEnter={() => { setJobsOpen(true); setDropdownOpen(false); }}
+              onMouseLeave={() => setJobsOpen(false)}
+            >
+              <Link
+                to="/jobs"
                 className={`flex items-center gap-1 text-sm font-medium py-2 ${
                   jobsOpen ? 'text-[#1a7d4e]' : 'text-gray-700'
                 } hover:text-[#1a7d4e] transition-colors`}
@@ -41,9 +52,42 @@ export const Navbar = () => {
                     jobsOpen ? 'rotate-180' : ''
                   }`}
                 />
-              </button>
+              </Link>
               <JobsDropdown isOpen={jobsOpen} onClose={() => setJobsOpen(false)} />
             </div>
+
+            <Link
+              to="/job-prep"
+              onClick={() => { setJobsOpen(false); setDropdownOpen(false); }}
+              className="hidden md:flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-[#1a7d4e] transition-colors py-2"
+            >
+              Job Prep
+              <span className="text-[10px] font-bold text-white bg-orange-500 px-1.5 py-0.5 rounded-full leading-none">NEW</span>
+            </Link>
+
+            <Link
+              to="/contest"
+              onClick={() => { setJobsOpen(false); setDropdownOpen(false); }}
+              className="hidden md:block text-sm font-medium text-gray-700 hover:text-[#1a7d4e] transition-colors py-2"
+            >
+              Contest
+            </Link>
+
+            <Link
+              to="/degree"
+              onClick={() => { setJobsOpen(false); setDropdownOpen(false); }}
+              className="hidden md:block text-sm font-medium text-gray-700 hover:text-[#1a7d4e] transition-colors py-2"
+            >
+              Degree
+            </Link>
+
+            <Link
+              to="/resume-tool"
+              onClick={() => { setJobsOpen(false); setDropdownOpen(false); }}
+              className="hidden md:block text-sm font-medium text-gray-700 hover:text-[#1a7d4e] transition-colors py-2"
+            >
+              Resume Tool
+            </Link>
           </div>
 
           <div className="hidden md:flex items-center gap-4">
@@ -71,11 +115,11 @@ export const Navbar = () => {
                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border py-1">
                       {user?.role === 'candidate' && (
                         <Link
-                          to="/dashboard"
+                          to="/profile"
                           className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                           onClick={() => setDropdownOpen(false)}
                         >
-                          <User className="h-4 w-4" /> Dashboard
+                          <User className="h-4 w-4" /> Profile
                         </Link>
                       )}
                       {user?.role === 'employer' && (
@@ -100,17 +144,17 @@ export const Navbar = () => {
             ) : (
               <>
                 <Link
-                  to="/login"
+                  to="/employer/login"
                   className="px-4 py-2 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary-50"
                 >
                   Employer Login
                 </Link>
-                <Link
-                  to="/login"
+                <button
+                  onClick={openLogin}
                   className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-600"
                 >
                   Candidate Login
-                </Link>
+                </button>
               </>
             )}
           </div>
@@ -127,10 +171,14 @@ export const Navbar = () => {
       {mobileMenuOpen && (
         <div className="md:hidden border-t p-4 space-y-3">
           <Link to="/jobs" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Jobs</Link>
+          <Link to="/job-prep" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Job Prep</Link>
+          <Link to="/contest" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Contest</Link>
+          <Link to="/degree" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Degree</Link>
+          <Link to="/resume-tool" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Resume Tool</Link>
           {isAuthenticated ? (
             <>
               {user?.role === 'candidate' && (
-                <Link to="/dashboard" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>
+                <Link to="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
               )}
               {user?.role === 'employer' && (
                 <>
@@ -142,12 +190,19 @@ export const Navbar = () => {
             </>
           ) : (
             <>
-              <Link to="/login" className="block px-4 py-2 text-sm text-primary border border-primary rounded text-center" onClick={() => setMobileMenuOpen(false)}>Employer Login</Link>
-              <Link to="/login" className="block px-4 py-2 text-sm text-white bg-primary rounded text-center" onClick={() => setMobileMenuOpen(false)}>Candidate Login</Link>
+              <Link to="/employer/login" className="block px-4 py-2 text-sm text-primary border border-primary rounded text-center" onClick={() => setMobileMenuOpen(false)}>Employer Login</Link>
+              <button onClick={() => { openLogin(); setMobileMenuOpen(false); }} className="block w-full px-4 py-2 text-sm text-white bg-primary rounded text-center">Candidate Login</button>
             </>
           )}
         </div>
       )}
     </nav>
-  );
+
+    {/* Candidate auth modal */}
+    <CandidateAuthModal
+      isOpen={authModal.open}
+      defaultTab={authModal.tab}
+      onClose={closeAuth}
+    />
+  </>);
 };
